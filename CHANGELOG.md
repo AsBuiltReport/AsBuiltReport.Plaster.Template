@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- New modules require AsBuiltReport.Core 1.6.5 or later (previously 1.6.2)
 - `IconUri` in the PSD1 manifest templates is now blank and commented out
 - The README of a new module now opens with its AsBuiltReport brand banner, rendered centrally in the [`.github`](https://github.com/AsBuiltReport/.github/tree/main/generator) repo, in place of the small organisation logo. The banner also links to the website, which the old logo did not.
 - README section headings in a new module use the AsBuiltReport [section icons](https://github.com/AsBuiltReport/.github/tree/main/assets/section-icons) in place of emoji
@@ -17,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The PSM1 of a new module no longer exports its private functions. It loads `Src\Public` and `Src\Private` with `Join-Path`, so paths also resolve on Linux and macOS, warns instead of erroring when a file fails to load, and leaves exports to `FunctionsToExport` in the manifest. A new Pester test checks that only the `Invoke-` function is exported
+- The Pester workflow of a new module installs AsBuiltReport.Core 1.6.5, the version its manifest requires, instead of 1.5.0
+- `Invoke-Tests.ps1` installs AsBuiltReport.Core, which the starter tests import, so the tests also run on a machine without it
+- The Pester workflow and `Invoke-Tests.ps1` stay on Pester 5, as Pester 6 changes defaults the tests rely on, and skip the publisher check that blocks updating the Pester 3.4 that ships with Windows
 - The HealthCheck example rows in a new module's README use the central [highlight swatches](https://github.com/AsBuiltReport/.github/tree/main/assets/highlight-swatches) in place of images from `place-hold.it`, which no longer load
 
 ### Removed

@@ -56,28 +56,46 @@ if ($PSVersion.Major -lt 7) {
 # Install required modules
 Write-Host "`nInstalling required modules..." -ForegroundColor Yellow
 
+# Pester stays on 5.x: Pester 6 changes defaults the tests rely on.
+# AsBuiltReport.Core must match RequiredModules in the module manifest.
 $RequiredModules = @(
-    @{ Name = 'Pester'; MinimumVersion = '5.0.0' }
+    @{ Name = 'Pester'; MinimumVersion = '5.0.0'; MaximumVersion = '5.99.99' }
     @{ Name = 'PScribo'; MinimumVersion = '0.11.1' }
     @{ Name = 'PSScriptAnalyzer'; MinimumVersion = '1.0.0' }
+    @{ Name = 'AsBuiltReport.Core'; MinimumVersion = '1.6.5' }
 )
 
 foreach ($Module in $RequiredModules) {
     $InstalledModule = Get-Module -Name $Module.Name -ListAvailable |
-        Where-Object { $_.Version -ge [Version]$Module.MinimumVersion } |
+        Where-Object { $_.Version -ge [Version]$Module.MinimumVersion -and (-not $Module.MaximumVersion -or $_.Version -le [Version]$Module.MaximumVersion) } |
         Sort-Object -Property Version -Descending |
         Select-Object -First 1
 
     if (-not $InstalledModule) {
         Write-Host "Installing $($Module.Name) (minimum version $($Module.MinimumVersion))..." -ForegroundColor Yellow
-        Install-Module -Name $Module.Name -MinimumVersion $Module.MinimumVersion -Repository PSGallery -Force -AllowClobber -Scope CurrentUser
+        $InstallParams = @{
+            Name = $Module.Name
+            MinimumVersion = $Module.MinimumVersion
+            Repository = 'PSGallery'
+            Force = $true
+            AllowClobber = $true
+            Scope = 'CurrentUser'
+        }
+        if ($Module.MaximumVersion) {
+            $InstallParams['MaximumVersion'] = $Module.MaximumVersion
+        }
+        if ($Module.Name -eq 'Pester') {
+            # Windows ships Pester 3.4 signed by a different publisher.
+            $InstallParams['SkipPublisherCheck'] = $true
+        }
+        Install-Module @InstallParams
     } else {
         Write-Host "$($Module.Name) version $($InstalledModule.Version) is already installed" -ForegroundColor Green
     }
 }
 
-# Import Pester
-Import-Module Pester -MinimumVersion 5.0.0 -Force
+# Import Pester 5
+Import-Module Pester -MinimumVersion 5.0.0 -MaximumVersion 5.99.99 -Force
 
 # Configure Pester
 $PesterConfiguration = New-PesterConfiguration
