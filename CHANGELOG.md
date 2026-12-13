@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- New modules get a `Samples\README.md`, so the `Samples` folder is kept in git (it was empty and never committed), with how to generate and clean sample reports
+- The README of a new module has Sample Reports and Known Issues sections with their brand section icons
+
 ### Changed
 
 - New modules require AsBuiltReport.Core 1.6.5 or later (previously 1.6.2)

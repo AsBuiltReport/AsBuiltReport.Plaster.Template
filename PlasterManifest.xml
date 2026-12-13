@@ -152,6 +152,9 @@
         <templateFile source='AsBuiltReport.Plaster.Template.README.md'
 			destination='${PLASTER_PARAM_ModuleName}\README.md' />
 
+        <templateFile source='AsBuiltReport.Plaster.Template.Samples.README.md'
+			destination='${PLASTER_PARAM_ModuleName}\Samples\README.md' />
+
         <templateFile source='AsBuiltReport.Plaster.Template.SECURITY.md'
             destination='${PLASTER_PARAM_ModuleName}\SECURITY.md' />
 
