@@ -61,8 +61,8 @@ function Invoke-<%= $PLASTER_PARAM_ModuleName %> {
                 # Call one private Get-Abr function per report section. Each function checks its own
                 # InfoLevel, so the order here is the order of the report.
                 # Rename Get-Abr<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %>Example to Get-Abr<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %><Component> and
-                # create the matching function in Src\Private.
-                # Get-Abr<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %>Example
+                # add a function in Src\Private for each further section.
+                Get-Abr<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %>Example
                 #endregion Report Sections
             }
         } catch {
