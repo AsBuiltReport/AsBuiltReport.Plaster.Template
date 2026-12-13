@@ -72,30 +72,55 @@ foreach ($Module in $RequiredModules) {
         Select-Object -First 1
 
     if (-not $InstalledModule) {
-        Write-Host "Installing $($Module.Name) (minimum version $($Module.MinimumVersion))..." -ForegroundColor Yellow
+        # Resolve an exact version first: older PowerShellGet releases do not reliably install a version range.
+        $Available = Find-Module -Name $Module.Name -Repository PSGallery -AllVersions -ErrorAction SilentlyContinue |
+            Where-Object { [Version]$_.Version -ge [Version]$Module.MinimumVersion -and (-not $Module.MaximumVersion -or [Version]$_.Version -le [Version]$Module.MaximumVersion) } |
+            Sort-Object -Property { [Version]$_.Version } -Descending |
+            Select-Object -First 1
+        if (-not $Available) {
+            Write-Error "No version of $($Module.Name) between $($Module.MinimumVersion) and $(if ($Module.MaximumVersion) { $Module.MaximumVersion } else { 'latest' }) was found in the PowerShell Gallery"
+            exit 1
+        }
+
+        Write-Host "Installing $($Module.Name) $($Available.Version)..." -ForegroundColor Yellow
         $InstallParams = @{
             Name = $Module.Name
-            MinimumVersion = $Module.MinimumVersion
+            RequiredVersion = $Available.Version
             Repository = 'PSGallery'
             Force = $true
             AllowClobber = $true
             Scope = 'CurrentUser'
-        }
-        if ($Module.MaximumVersion) {
-            $InstallParams['MaximumVersion'] = $Module.MaximumVersion
+            ErrorAction = 'Stop'
         }
         if ($Module.Name -eq 'Pester') {
             # Windows ships Pester 3.4 signed by a different publisher.
             $InstallParams['SkipPublisherCheck'] = $true
         }
-        Install-Module @InstallParams
+        try {
+            Install-Module @InstallParams
+        } catch {
+            Write-Error "Failed to install $($Module.Name) $($Available.Version): $_"
+            exit 1
+        }
+
+        # Confirm this PowerShell can now see the installed version
+        $InstalledModule = Get-Module -Name $Module.Name -ListAvailable | Where-Object { $_.Version -eq [Version]$Available.Version }
+        if (-not $InstalledModule) {
+            Write-Error "$($Module.Name) $($Available.Version) was installed but is not in any folder on PSModulePath: $env:PSModulePath"
+            exit 1
+        }
     } else {
-        Write-Host "$($Module.Name) version $($InstalledModule.Version) is already installed" -ForegroundColor Green
+        Write-Host "$($Module.Name) version $($InstalledModule.Version) is already installed at $($InstalledModule.ModuleBase)" -ForegroundColor Green
     }
 }
 
 # Import Pester 5
-Import-Module Pester -MinimumVersion 5.0.0 -MaximumVersion 5.99.99 -Force
+try {
+    Import-Module Pester -MinimumVersion 5.0.0 -MaximumVersion 5.99.99 -Force -ErrorAction Stop
+} catch {
+    Write-Error "Unable to load Pester 5: $_"
+    exit 1
+}
 
 # Configure Pester
 $PesterConfiguration = New-PesterConfiguration
@@ -153,6 +178,10 @@ Write-Host "`nRunning Pester tests..." -ForegroundColor Yellow
 Write-Host "======================================" -ForegroundColor Cyan
 
 $TestResults = Invoke-Pester -Configuration $PesterConfiguration
+if (-not $TestResults) {
+    Write-Error 'Pester returned no results'
+    exit 1
+}
 
 # Display results
 Write-Host "`n======================================" -ForegroundColor Cyan

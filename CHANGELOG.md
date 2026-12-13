@@ -36,7 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The PSM1 of a new module no longer exports its private functions. It loads `Src\Public` and `Src\Private` with `Join-Path`, so paths also resolve on Linux and macOS, warns instead of erroring when a file fails to load, and leaves exports to `FunctionsToExport` in the manifest. A new Pester test checks that only the `Invoke-` function is exported
 - The Pester workflow of a new module installs AsBuiltReport.Core 1.6.5, the version its manifest requires, instead of 1.5.0
 - `Invoke-Tests.ps1` installs AsBuiltReport.Core, which the starter tests import, so the tests also run on a machine without it
-- The Pester workflow and `Invoke-Tests.ps1` stay on Pester 5, as Pester 6 changes defaults the tests rely on, and skip the publisher check that blocks updating the Pester 3.4 that ships with Windows
+- The Pester workflow and `Invoke-Tests.ps1` stay on Pester 5, as Pester 6 changes defaults the tests rely on, and skip the publisher check that blocks updating the Pester 3.4 that ships with Windows. Both resolve an exact Pester version before installing it, as older PowerShellGet releases do not reliably install a version range
+- `Invoke-Tests.ps1` stops with an error when a required module cannot be installed or loaded, or Pester returns no results, instead of reporting that all tests passed
 - The HealthCheck example rows in a new module's README use the central [highlight swatches](https://github.com/AsBuiltReport/.github/tree/main/assets/highlight-swatches) in place of images from `place-hold.it`, which no longer load
 
 ### Removed
