@@ -107,6 +107,7 @@ Destination path: C:\Development
    Create AsBuiltReport.Vendor.Product\AsBuiltReport.Vendor.Product\AsBuiltReport.Vendor.Product.psd1
    Create AsBuiltReport.Vendor.Product\AsBuiltReport.Vendor.Product\Src\Private\Get-AbrVendorProductExample.ps1
    Create AsBuiltReport.Vendor.Product\Tests\AsBuiltReport.Vendor.Product.Tests.ps1
+   Create AsBuiltReport.Vendor.Product\Tests\LocalizationData.Tests.ps1
 ```
 
 ## Scaffolded Structure
@@ -144,8 +145,9 @@ AsBuiltReport.Vendor.Product\
 ├── Samples\
 │   └── README.md                          ← keeps the folder in git; add sample reports here
 ├── Tests\
-│   ├── AsBuiltReport.Vendor.Product.Tests.ps1  ← starter Pester 5 tests
-│   └── Invoke-Tests.ps1
+│   ├── AsBuiltReport.Vendor.Product.Tests.ps1  ← manifest, structure, config and PSScriptAnalyzer tests
+│   ├── Invoke-Tests.ps1
+│   └── LocalizationData.Tests.ps1         ← language file key tests
 ├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md

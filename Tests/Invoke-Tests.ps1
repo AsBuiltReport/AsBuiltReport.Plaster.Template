@@ -162,6 +162,7 @@ Write-Host "Total Tests: $($TestResults.TotalCount)" -ForegroundColor White
 Write-Host "Passed: $($TestResults.PassedCount)" -ForegroundColor Green
 Write-Host "Failed: $($TestResults.FailedCount)" -ForegroundColor $(if ($TestResults.FailedCount -gt 0) { 'Red' } else { 'Green' })
 Write-Host "Skipped: $($TestResults.SkippedCount)" -ForegroundColor Yellow
+Write-Host "Failed Containers: $($TestResults.FailedContainersCount)" -ForegroundColor $(if ($TestResults.FailedContainersCount -gt 0) { 'Red' } else { 'Green' })
 Write-Host "Duration: $($TestResults.Duration)" -ForegroundColor White
 
 # Display failed tests
@@ -173,25 +174,39 @@ if ($TestResults.FailedCount -gt 0) {
     }
 }
 
+# A test file that fails during discovery or setup counts as a failed container, not as a failed test
+if ($TestResults.FailedContainersCount -gt 0) {
+    Write-Host "`nFailed Containers:" -ForegroundColor Red
+    foreach ($FailedContainer in $TestResults.FailedContainers) {
+        Write-Host "  - $($FailedContainer.Item)" -ForegroundColor Red
+        foreach ($ContainerError in @($FailedContainer.ErrorRecord)) {
+            Write-Host "    $ContainerError" -ForegroundColor Gray
+        }
+    }
+}
+
 # Display code coverage summary
 if ($CodeCoverage -and $TestResults.CodeCoverage) {
     Write-Host "`n======================================" -ForegroundColor Cyan
     Write-Host "Code Coverage Summary" -ForegroundColor Yellow
     Write-Host "======================================" -ForegroundColor Cyan
 
+    # Pester 5 property names (Pester 4 used NumberOfCommandsAnalyzed and similar)
     $Coverage = $TestResults.CodeCoverage
-    $CoveragePercent = [math]::Round(($Coverage.NumberOfCommandsExecuted / $Coverage.NumberOfCommandsAnalyzed) * 100, 2)
+    $Analyzed = [int]$Coverage.CommandsAnalyzedCount
+    $Executed = [int]$Coverage.CommandsExecutedCount
+    $CoveragePercent = if ($Analyzed -gt 0) { [math]::Round($Executed / $Analyzed * 100, 2) } else { 0 }
 
-    Write-Host "Commands Analyzed: $($Coverage.NumberOfCommandsAnalyzed)" -ForegroundColor White
-    Write-Host "Commands Executed: $($Coverage.NumberOfCommandsExecuted)" -ForegroundColor White
-    Write-Host "Commands Missed: $($Coverage.NumberOfCommandsMissed)" -ForegroundColor White
+    Write-Host "Commands Analyzed: $Analyzed" -ForegroundColor White
+    Write-Host "Commands Executed: $Executed" -ForegroundColor White
+    Write-Host "Commands Missed: $($Coverage.CommandsMissedCount)" -ForegroundColor White
     Write-Host "Coverage: $CoveragePercent%" -ForegroundColor $(if ($CoveragePercent -ge 80) { 'Green' } elseif ($CoveragePercent -ge 60) { 'Yellow' } else { 'Red' })
 }
 
 Write-Host "`n======================================" -ForegroundColor Cyan
 
 # Exit with appropriate code
-if ($TestResults.FailedCount -gt 0) {
+if ($TestResults.FailedCount -gt 0 -or $TestResults.FailedContainersCount -gt 0) {
     Write-Host "Tests FAILED" -ForegroundColor Red
     exit 1
 } else {

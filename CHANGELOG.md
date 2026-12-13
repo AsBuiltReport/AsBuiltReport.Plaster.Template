@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New modules get a `Samples\README.md`, so the `Samples` folder is kept in git (it was empty and never committed), with how to generate and clean sample reports
 - The README of a new module has Sample Reports and Known Issues sections with their brand section icons
+- New modules get `Tests\LocalizationData.Tests.ps1`, which checks that every function reads its own language file section, that every string it reads exists in en-US, and that every other language has the same sections and keys
+- The starter tests of a new module also check the folder structure, `Get-Abr` naming of private functions, the Report settings in the JSON, InfoLevel values of 0 to 5, true or false HealthCheck values, that every InfoLevel and HealthCheck setting is read by the code, and PSScriptAnalyzer with no errors or warnings
 
 ### Changed
 
@@ -27,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `Invoke-Tests.ps1` reads the Pester 5 code coverage properties, so the coverage summary no longer shows zero commands or divides by zero, and it fails the run when a test file cannot be loaded, which Pester counts as a failed container rather than a failed test
 - The PSM1 of a new module no longer exports its private functions. It loads `Src\Public` and `Src\Private` with `Join-Path`, so paths also resolve on Linux and macOS, warns instead of erroring when a file fails to load, and leaves exports to `FunctionsToExport` in the manifest. A new Pester test checks that only the `Invoke-` function is exported
 - The Pester workflow of a new module installs AsBuiltReport.Core 1.6.5, the version its manifest requires, instead of 1.5.0
 - `Invoke-Tests.ps1` installs AsBuiltReport.Core, which the starter tests import, so the tests also run on a machine without it

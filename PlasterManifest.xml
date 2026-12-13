@@ -199,6 +199,9 @@
 		<templateFile source='Tests\PlasterTemplate.Tests.ps1'
 			destination='${PLASTER_PARAM_ModuleName}\Tests\${PLASTER_PARAM_ModuleName}.Tests.ps1' />
 
+		<templateFile source='Tests\LocalizationData.Tests.ps1'
+			destination='${PLASTER_PARAM_ModuleName}\Tests\LocalizationData.Tests.ps1' />
+
 	</content>
 
 </plasterManifest>
