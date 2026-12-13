@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Pester workflow of a new module is valid. GitHub rejected the whole file because each step set `shell: ${{ matrix.shell }}`, which steps do not allow, so the tests never ran. The shell is now set once in the job's `defaults`. The job is skipped in this repository, whose test files are templates
 - The `.gitignore` of a new module no longer ignores `.gitignore` itself
 - `Invoke-Tests.ps1` reads the Pester 5 code coverage properties, so the coverage summary no longer shows zero commands or divides by zero, and it fails the run when a test file cannot be loaded, which Pester counts as a failed container rather than a failed test
 - The PSM1 of a new module no longer exports its private functions. It loads `Src\Public` and `Src\Private` with `Join-Path`, so paths also resolve on Linux and macOS, warns instead of erroring when a file fails to load, and leaves exports to `FunctionsToExport` in the manifest. A new Pester test checks that only the `Invoke-` function is exported
