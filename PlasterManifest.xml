@@ -131,7 +131,7 @@
 		<file source='.github\workflows\PSScriptAnalyzer.yml'
 			destination='${PLASTER_PARAM_ModuleName}\.github\workflows\PSScriptAnalyzer.yml' />
 
-		<file source='.github\workflows\PSScriptAnalyzerSettings.psd1'
+		<templateFile source='AsBuiltReport.Plaster.Template.PSScriptAnalyzerSettings.psd1'
 			destination='${PLASTER_PARAM_ModuleName}\.github\workflows\PSScriptAnalyzerSettings.psd1' />
 
         <templateFile source='.github\workflows\Release.yml'
@@ -151,6 +151,9 @@
 
         <templateFile source='AsBuiltReport.Plaster.Template.README.md'
 			destination='${PLASTER_PARAM_ModuleName}\README.md' />
+
+        <templateFile source='AsBuiltReport.Plaster.Template.Samples.README.md'
+			destination='${PLASTER_PARAM_ModuleName}\Samples\README.md' />
 
         <templateFile source='AsBuiltReport.Plaster.Template.SECURITY.md'
             destination='${PLASTER_PARAM_ModuleName}\SECURITY.md' />
@@ -195,6 +198,9 @@
 
 		<templateFile source='Tests\PlasterTemplate.Tests.ps1'
 			destination='${PLASTER_PARAM_ModuleName}\Tests\${PLASTER_PARAM_ModuleName}.Tests.ps1' />
+
+		<templateFile source='Tests\LocalizationData.Tests.ps1'
+			destination='${PLASTER_PARAM_ModuleName}\Tests\LocalizationData.Tests.ps1' />
 
 	</content>
 

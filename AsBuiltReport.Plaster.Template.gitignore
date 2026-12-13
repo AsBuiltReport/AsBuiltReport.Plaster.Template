@@ -1,5 +1,4 @@
 debug.log
-.gitignore
 ### PowerShell ###
 # Exclude packaged modules
 *.zip

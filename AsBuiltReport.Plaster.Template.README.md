@@ -152,3 +152,10 @@ The **Healthcheck** schema is used to toggle health checks on or off.
 
 ## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/examples.svg" alt="" width="24" height="24" align="top"> Examples
 <!-- ********** Add some examples. Use other AsBuiltReport modules as a guide. ********** -->
+
+## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/sample-reports.svg" alt="" width="24" height="24" align="top"> Sample Reports
+<!-- ********** Link the sample reports in the Samples folder, at least one Word and one HTML report. ********** -->
+Sample reports in Word, HTML and Text format are in the [Samples](Samples) folder.
+
+## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/known-issues.svg" alt="" width="24" height="24" align="top"> Known Issues
+<!-- ********** List known issues and limitations of the module, or state that there are none. ********** -->

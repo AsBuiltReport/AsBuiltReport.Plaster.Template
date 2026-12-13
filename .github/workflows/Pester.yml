@@ -43,7 +43,10 @@ jobs:
       - name: Install Pester
         shell: ${{ matrix.shell }}
         run: |
-          Install-Module -Name Pester -MinimumVersion 5.0.0 -Repository PSGallery -Force -AllowClobber -Scope CurrentUser
+          # Pester 6 changes defaults the tests rely on, so stay on 5.x. Windows ships Pester 3.4 signed by a different publisher.
+          # Resolve an exact version first: older PowerShellGet releases do not reliably install a version range.
+          $Pester = Find-Module -Name Pester -Repository PSGallery -AllVersions | Where-Object { [Version]$_.Version -ge [Version]'5.0.0' -and [Version]$_.Version -lt [Version]'6.0.0' } | Sort-Object -Property { [Version]$_.Version } -Descending | Select-Object -First 1
+          Install-Module -Name Pester -RequiredVersion $Pester.Version -Repository PSGallery -Force -AllowClobber -SkipPublisherCheck -Scope CurrentUser -ErrorAction Stop
 
       - name: Install PScribo
         shell: ${{ matrix.shell }}
@@ -58,7 +61,8 @@ jobs:
       - name: Install AsBuiltReport.Core
         shell: ${{ matrix.shell }}
         run: |
-          Install-Module -Name AsBuiltReport.Core -MinimumVersion 1.5.0 -Repository PSGallery -Force -AllowClobber -Scope CurrentUser
+          # Keep in step with RequiredModules in the module manifest
+          Install-Module -Name AsBuiltReport.Core -MinimumVersion 1.6.5 -Repository PSGallery -Force -AllowClobber -Scope CurrentUser
 
       - name: Run Pester Tests
         shell: ${{ matrix.shell }}

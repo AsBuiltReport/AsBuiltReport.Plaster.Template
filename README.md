@@ -88,6 +88,7 @@ Destination path: C:\Development
    Create AsBuiltReport.Vendor.Product\LICENSE
    Create AsBuiltReport.Vendor.Product\.gitignore
    Create AsBuiltReport.Vendor.Product\README.md
+   Create AsBuiltReport.Vendor.Product\Samples\README.md
    Create AsBuiltReport.Vendor.Product\CHANGELOG.md
    Create AsBuiltReport.Vendor.Product\.vscode\settings.json
    Create AsBuiltReport.Vendor.Product\.github\PULL_REQUEST_TEMPLATE.md
@@ -106,6 +107,7 @@ Destination path: C:\Development
    Create AsBuiltReport.Vendor.Product\AsBuiltReport.Vendor.Product\AsBuiltReport.Vendor.Product.psd1
    Create AsBuiltReport.Vendor.Product\AsBuiltReport.Vendor.Product\Src\Private\Get-AbrVendorProductExample.ps1
    Create AsBuiltReport.Vendor.Product\Tests\AsBuiltReport.Vendor.Product.Tests.ps1
+   Create AsBuiltReport.Vendor.Product\Tests\LocalizationData.Tests.ps1
 ```
 
 ## Scaffolded Structure
@@ -141,9 +143,11 @@ AsBuiltReport.Vendor.Product\
 │   ├── AsBuiltReport.Vendor.Product.psd1  ← pre-populated module manifest
 │   └── AsBuiltReport.Vendor.Product.psm1
 ├── Samples\
+│   └── README.md                          ← keeps the folder in git; add sample reports here
 ├── Tests\
-│   ├── AsBuiltReport.Vendor.Product.Tests.ps1  ← starter Pester 5 tests
-│   └── Invoke-Tests.ps1
+│   ├── AsBuiltReport.Vendor.Product.Tests.ps1  ← manifest, structure, config and PSScriptAnalyzer tests
+│   ├── Invoke-Tests.ps1
+│   └── LocalizationData.Tests.ps1         ← language file key tests
 ├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
@@ -160,8 +164,9 @@ After running `Invoke-Plaster`:
 2. **Update the Invoke function** — wire up your private functions inside the `foreach ($System in $Target)` loop in `Src\Public\Invoke-AsBuiltReport.Vendor.Product.ps1`
 3. **Expand the report config** — add your sections to `AsBuiltReport.Vendor.Product.json` under `InfoLevel` and `HealthCheck`
 4. **Update the language file** — add string entries to `Language\en-US\VendorProduct.psd1`
-5. **Update the README** — replace placeholder content in `README.md`
-6. **Initialise a git repository** — `git init`, add a remote, and push
-7. **Generate the README banner** — once the repo is public in the AsBuiltReport organisation, run the [Repo banners](https://github.com/AsBuiltReport/.github/actions/workflows/repo-banners.yml) workflow (or wait for its daily run) so the banner at the top of `README.md` exists
+5. **Update the README** — replace placeholder content in `README.md`, including Sample Reports and Known Issues
+6. **Generate sample reports** — run the module against a test environment with `-Format Word,HTML,Text`, remove anything that identifies the environment, and add the reports to `Samples\`
+7. **Initialise a git repository** — `git init`, add a remote, and push
+8. **Generate the README banner** — once the repo is public in the AsBuiltReport organisation, run the [Repo banners](https://github.com/AsBuiltReport/.github/actions/workflows/repo-banners.yml) workflow (or wait for its daily run) so the banner at the top of `README.md` exists
 
 Refer to existing AsBuiltReport modules such as [AsBuiltReport.VMware.vSphere](https://github.com/AsBuiltReport/AsBuiltReport.VMware.vSphere) or [AsBuiltReport.Microsoft.AD](https://github.com/AsBuiltReport/AsBuiltReport.Microsoft.AD) for implementation examples.
