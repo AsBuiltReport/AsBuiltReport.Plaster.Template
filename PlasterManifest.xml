@@ -131,7 +131,7 @@
 		<file source='.github\workflows\PSScriptAnalyzer.yml'
 			destination='${PLASTER_PARAM_ModuleName}\.github\workflows\PSScriptAnalyzer.yml' />
 
-		<file source='.github\workflows\PSScriptAnalyzerSettings.psd1'
+		<templateFile source='AsBuiltReport.Plaster.Template.PSScriptAnalyzerSettings.psd1'
 			destination='${PLASTER_PARAM_ModuleName}\.github\workflows\PSScriptAnalyzerSettings.psd1' />
 
         <templateFile source='.github\workflows\Release.yml'

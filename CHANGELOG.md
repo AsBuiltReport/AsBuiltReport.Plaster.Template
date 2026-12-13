@@ -13,9 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README of a new module has Sample Reports and Known Issues sections with their brand section icons
 - New modules get `Tests\LocalizationData.Tests.ps1`, which checks that every function reads its own language file section, that every string it reads exists in en-US, and that every other language has the same sections and keys
 - The starter tests of a new module also check the folder structure, `Get-Abr` naming of private functions, the Report settings in the JSON, InfoLevel values of 0 to 5, true or false HealthCheck values, that every InfoLevel and HealthCheck setting is read by the code, and PSScriptAnalyzer with no errors or warnings
+- The PSScriptAnalyzer settings of a new module enable `PSUseCompatibleSyntax` for the PowerShell editions it supports (5.1, 7.0 or both), so syntax that one of them cannot parse is caught before release. They come from the new `AsBuiltReport.Plaster.Template.PSScriptAnalyzerSettings.psd1`; `.github\workflows\PSScriptAnalyzerSettings.psd1` now only configures this repository's own lint
 
 ### Changed
 
+- The CHANGELOG of a new module starts with an `[Unreleased]` section, with a note to rename it to the module version on release
 - New modules require AsBuiltReport.Core 1.6.5 or later (previously 1.6.2)
 - The main function of a new module documents each target in a `try`/`catch`, so a target that cannot be documented is named in the report with the reason, and the remaining targets are still documented
 - The main function reads its strings from `$reportTranslate`, which AsBuiltReport.Core loads, in place of the commented `Import-LocalizedData` example. The language file has a new `InvokeAsBuiltReport<Vendor><Product>` section for them
@@ -29,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The `.gitignore` of a new module no longer ignores `.gitignore` itself
 - `Invoke-Tests.ps1` reads the Pester 5 code coverage properties, so the coverage summary no longer shows zero commands or divides by zero, and it fails the run when a test file cannot be loaded, which Pester counts as a failed container rather than a failed test
 - The PSM1 of a new module no longer exports its private functions. It loads `Src\Public` and `Src\Private` with `Join-Path`, so paths also resolve on Linux and macOS, warns instead of erroring when a file fails to load, and leaves exports to `FunctionsToExport` in the manifest. A new Pester test checks that only the `Invoke-` function is exported
 - The Pester workflow of a new module installs AsBuiltReport.Core 1.6.5, the version its manifest requires, instead of 1.5.0
