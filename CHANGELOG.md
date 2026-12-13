@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Invoke-Tests.ps1` installs AsBuiltReport.Core, which the starter tests import, so the tests also run on a machine without it
 - The Pester workflow and `Invoke-Tests.ps1` stay on Pester 5, as Pester 6 changes defaults the tests rely on, and skip the publisher check that blocks updating the Pester 3.4 that ships with Windows. Both resolve an exact Pester version before installing it, as older PowerShellGet releases do not reliably install a version range
 - `Invoke-Tests.ps1` stops with an error when a required module cannot be installed or loaded, or Pester returns no results, instead of reporting that all tests passed
+- `Invoke-Tests.ps1` only counts a required module as installed when `Import-Module` can load it by name, so a module folder nested inside a git clone on `PSModulePath` no longer stops the Gallery version being installed. On Windows it adds the current user's module folder to `PSModulePath` for the test run when it is missing, which Windows PowerShell 5.1 does when a user-level `PSModulePath` variable is set
 - The HealthCheck example rows in a new module's README use the central [highlight swatches](https://github.com/AsBuiltReport/.github/tree/main/assets/highlight-swatches) in place of images from `place-hold.it`, which no longer load
 
 ### Removed

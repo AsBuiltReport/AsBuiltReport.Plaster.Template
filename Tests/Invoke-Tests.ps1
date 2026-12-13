@@ -65,11 +65,35 @@ $RequiredModules = @(
     @{ Name = 'AsBuiltReport.Core'; MinimumVersion = '1.6.5' }
 )
 
-foreach ($Module in $RequiredModules) {
-    $InstalledModule = Get-Module -Name $Module.Name -ListAvailable |
+# On Windows, Install-Module -Scope CurrentUser writes to this folder. Windows PowerShell 5.1 leaves it off
+# PSModulePath when a user-level PSModulePath environment variable is set, so add it for this test run if missing.
+$UserModuleFolder = Join-Path -Path ([Environment]::GetFolderPath('MyDocuments')) -ChildPath $(if ($PSVersion.Major -ge 6) { 'PowerShell\Modules' } else { 'WindowsPowerShell\Modules' })
+$ModulePaths = @($env:PSModulePath -split [IO.Path]::PathSeparator | ForEach-Object { $_.TrimEnd('\', '/') })
+$OnWindows = $PSVersion.Major -lt 6 -or $IsWindows
+if ($OnWindows -and $ModulePaths -notcontains $UserModuleFolder.TrimEnd('\', '/')) {
+    Write-Host "Adding $UserModuleFolder to PSModulePath for this test run" -ForegroundColor Yellow
+    $env:PSModulePath = $UserModuleFolder + [IO.Path]::PathSeparator + $env:PSModulePath
+    $ModulePaths = @($UserModuleFolder.TrimEnd('\', '/')) + $ModulePaths
+}
+
+# Get-Module -ListAvailable also finds a module nested deeper in a PSModulePath folder, such as the module folder
+# inside a git clone, which Import-Module cannot load by name. Only count a module that Import-Module can load:
+# one whose folder is <PSModulePath folder>\<Name> or <PSModulePath folder>\<Name>\<Version>.
+function Get-ImportableModule {
+    param ($Module)
+    Get-Module -Name $Module.Name -ListAvailable |
+        Where-Object {
+            $ModuleBase = $_.ModuleBase.TrimEnd('\', '/')
+            $NameFolder = if ((Split-Path -Path $ModuleBase -Leaf) -eq "$($_.Version)") { Split-Path -Path $ModuleBase -Parent } else { $ModuleBase }
+            (Split-Path -Path $NameFolder -Leaf) -eq $Module.Name -and $ModulePaths -contains (Split-Path -Path $NameFolder -Parent)
+        } |
         Where-Object { $_.Version -ge [Version]$Module.MinimumVersion -and (-not $Module.MaximumVersion -or $_.Version -le [Version]$Module.MaximumVersion) } |
         Sort-Object -Property Version -Descending |
         Select-Object -First 1
+}
+
+foreach ($Module in $RequiredModules) {
+    $InstalledModule = Get-ImportableModule -Module $Module
 
     if (-not $InstalledModule) {
         # Resolve an exact version first: older PowerShellGet releases do not reliably install a version range.
@@ -104,7 +128,7 @@ foreach ($Module in $RequiredModules) {
         }
 
         # Confirm this PowerShell can now see the installed version
-        $InstalledModule = Get-Module -Name $Module.Name -ListAvailable | Where-Object { $_.Version -eq [Version]$Available.Version }
+        $InstalledModule = Get-ImportableModule -Module $Module
         if (-not $InstalledModule) {
             Write-Error "$($Module.Name) $($Available.Version) was installed but is not in any folder on PSModulePath: $env:PSModulePath"
             exit 1
