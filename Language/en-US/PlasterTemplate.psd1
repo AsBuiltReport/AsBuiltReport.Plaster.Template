@@ -7,6 +7,12 @@
 # Update GetAbrFunctionName as needed for private functions in the module.
 # Refer to the AsBuiltReport website for more information on creating report modules:
 # https://www.asbuiltreport.com/dev-guide/creating-a-report-module/
+InvokeAsBuiltReport<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %> = ConvertFrom-StringData @'
+    Connecting      = Connecting to {0}.
+    ParagraphTarget = The following sections detail the configuration of {0}.
+    TargetFailed    = Unable to document {0}: {1}
+'@
+
 GetAbrFunctionName = ConvertFrom-StringData @'
     InfoLevel        = {0} InfoLevel set at {1}.
     Collecting       = Collecting {0} {1} information.

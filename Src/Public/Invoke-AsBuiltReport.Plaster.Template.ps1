@@ -4,8 +4,11 @@ function Invoke-<%= $PLASTER_PARAM_ModuleName %> {
         PowerShell script to document the configuration of <%= $PLASTER_PARAM_VendorName %> <%= $PLASTER_PARAM_ProductName %> in Word/HTML/Text formats
     .DESCRIPTION
         Documents the configuration of <%= $PLASTER_PARAM_VendorName %> <%= $PLASTER_PARAM_ProductName %> in Word/HTML/Text formats using PScribo.
+    .PARAMETER Target
+        One or more systems to document.
+    .PARAMETER Credential
+        The credential used to connect to each target.
     .NOTES
-        Version:        <%= $PLASTER_PARAM_Version %>
         Author:         <%= $PLASTER_PARAM_Author %>
         Twitter:        @AsBuiltReport
         Github:         AsBuiltReport
@@ -15,7 +18,12 @@ function Invoke-<%= $PLASTER_PARAM_ModuleName %> {
         https://github.com/AsBuiltReport/<%= $PLASTER_PARAM_ModuleName %>
     #>
 
-	# Do not remove or add to these parameters
+    # New-AsBuiltReport calls this function with -Target and one of:
+    #   -Credential
+    #   -UseInteractiveAuth
+    #   -Token, plus each key of -TokenParameters as a parameter of its own
+    # Keep Target and Credential. Add [Switch] $UseInteractiveAuth, or [String] $Token and a parameter
+    # for each TokenParameters key, only if this module supports that authentication method.
     [CmdletBinding()]
     param (
         [String[]] $Target,
@@ -23,41 +31,52 @@ function Invoke-<%= $PLASTER_PARAM_ModuleName %> {
     )
 
     # Display report module information using Core function
-    Write-ReportModuleInfo -ModuleName "<%= $PLASTER_PARAM_VendorName %>.<%= $PLASTER_PARAM_ProductName %>"
+    Write-ReportModuleInfo -ModuleName '<%= $PLASTER_PARAM_VendorName %>.<%= $PLASTER_PARAM_ProductName %>'
 
     # Import Report Configuration
     $Report = $ReportConfig.Report
     $InfoLevel = $ReportConfig.InfoLevel
     $Options = $ReportConfig.Options
 
+    # AsBuiltReport.Core loads the language file for the report language into $reportTranslate.
+    # Each function reads its own section of it.
+    $LocalizedData = $reportTranslate.InvokeAsBuiltReport<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %>
+
     # Used to set values to TitleCase where required
     $TextInfo = (Get-Culture).TextInfo
 
-	#region foreach loop
+    #region foreach loop
     foreach ($System in $Target) {
+        try {
+            Write-PScriboMessage ($LocalizedData.Connecting -f $System)
 
-        #region Example Report Section
-        # --------------------------------------------------
-        # EXAMPLE: Replace with your own report sections.
-        # Rename Get-AbrExample to Get-Abr<VendorName><Component>
-        # and create the corresponding function in Src\Private\
-        # --------------------------------------------------
+            # Connect to the target system. Use -ErrorAction Stop so a failed connection is handled below.
+            # $Connection = Connect-<VendorAPI> -Server $System -Credential $Credential -ErrorAction Stop
 
-        # Establish connection to target system
-        # $Connection = Connect-<VendorAPI> -Server $System -Credential $Credential
+            Section -Style Heading1 $System {
+                Paragraph ($LocalizedData.ParagraphTarget -f $System)
+                BlankLine
 
-        # Check minimum InfoLevel before collecting data
-        # if ($InfoLevel.Example -ge 1) {
-        #     # Load localized strings
-        #     $reportTranslate = Import-LocalizedData -BaseDirectory (Join-Path $PSScriptRoot '..\..\Language') `
-        #         -FileName '<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %>'
-        #
-        #     Section -Style Heading1 ($reportTranslate.GetAbrFunctionName.ParagraphDetail -f '<%= $PLASTER_PARAM_VendorName %>', '<%= $PLASTER_PARAM_ProductName %>') {
-        #         Get-Abr<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %>Example -Session $Connection -InfoLevel $InfoLevel.Example
-        #     }
-        # }
-        #endregion Example Report Section
-
-	}
-	#endregion foreach loop
+                #region Report Sections
+                # Call one private Get-Abr function per report section. Each function checks its own
+                # InfoLevel, so the order here is the order of the report.
+                # Rename Get-Abr<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %>Example to Get-Abr<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %><Component> and
+                # create the matching function in Src\Private.
+                # Get-Abr<%= $PLASTER_PARAM_VendorName %><%= $PLASTER_PARAM_ProductName %>Example
+                #endregion Report Sections
+            }
+        } catch {
+            # Name the failed target in the report as well as on the console, so a target that cannot be
+            # documented neither stops the remaining targets nor leaves an empty report.
+            $FailedMessage = $LocalizedData.TargetFailed -f $System, $_.Exception.Message
+            Write-PScriboMessage -IsWarning $FailedMessage
+            Section -Style Heading1 $System {
+                Paragraph $FailedMessage
+            }
+        } finally {
+            # Disconnect from the target system, also when documenting it failed.
+            # if ($Connection) { Disconnect-<VendorAPI> -Server $System }
+        }
+    }
+    #endregion foreach loop
 }

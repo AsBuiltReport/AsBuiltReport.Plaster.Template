@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - New modules require AsBuiltReport.Core 1.6.5 or later (previously 1.6.2)
+- The main function of a new module documents each target in a `try`/`catch`, so a target that cannot be documented is named in the report with the reason, and the remaining targets are still documented
+- The main function reads its strings from `$reportTranslate`, which AsBuiltReport.Core loads, in place of the commented `Import-LocalizedData` example. The language file has a new `InvokeAsBuiltReport<Vendor><Product>` section for them
+- The parameter comment in the main function lists the parameters New-AsBuiltReport can pass (`UseInteractiveAuth`, `Token` and `TokenParameters`) in place of "Do not remove or add to these parameters"
 - `IconUri` in the PSD1 manifest templates is now blank and commented out
 - The README of a new module now opens with its AsBuiltReport brand banner, rendered centrally in the [`.github`](https://github.com/AsBuiltReport/.github/tree/main/generator) repo, in place of the small organisation logo. The banner also links to the website, which the old logo did not.
 - README section headings in a new module use the AsBuiltReport [section icons](https://github.com/AsBuiltReport/.github/tree/main/assets/section-icons) in place of emoji
