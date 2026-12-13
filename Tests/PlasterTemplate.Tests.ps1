@@ -30,6 +30,11 @@ Describe '<%= $PLASTER_PARAM_ModuleName %>' {
             $commands.Name | Should -Contain 'Invoke-<%= $PLASTER_PARAM_ModuleName %>'
         }
 
+        It 'does not export private functions' {
+            $commands = @(Get-Command -Module '<%= $PLASTER_PARAM_ModuleName %>')
+            $commands.Name | Should -Be @('Invoke-<%= $PLASTER_PARAM_ModuleName %>')
+        }
+
     }
 
 }
