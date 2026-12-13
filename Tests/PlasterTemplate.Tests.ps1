@@ -55,7 +55,7 @@ Describe '<%= $PLASTER_PARAM_ModuleName %>' {
             Join-Path $PSScriptRoot '..\Samples' | Should -Exist
         }
 
-        It 'names every private report section function Get-Abr<Name>' {
+        It 'gives every private report section function the Get-Abr prefix' {
             $Files = @(Get-ChildItem -Path (Join-Path $script:ModuleFolder 'Src\Private') -Filter 'Get-*.ps1')
             foreach ($File in $Files) {
                 $File.BaseName | Should -Match '^Get-Abr\w+$'
