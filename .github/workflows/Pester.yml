@@ -17,6 +17,9 @@ jobs:
   test:
     name: Pester Tests - ${{ matrix.os }} - ${{ matrix.shell }}
     runs-on: ${{ matrix.os }}
+    # This file is also the source Plaster copies into new modules. In the template repository its test files are
+    # templates with Plaster placeholders, so only run the tests in a scaffolded module.
+    if: github.repository != 'AsBuiltReport/AsBuiltReport.Plaster.Template'
     strategy:
       fail-fast: false
       matrix:
@@ -31,17 +34,20 @@ jobs:
           - os: macos-latest
             shell: powershell
 
+    # A step's 'shell' does not accept matrix expressions; the job's default shell does.
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up PowerShell Gallery
-        shell: ${{ matrix.shell }}
         run: |
           Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
 
       - name: Install Pester
-        shell: ${{ matrix.shell }}
         run: |
           # Pester 6 changes defaults the tests rely on, so stay on 5.x. Windows ships Pester 3.4 signed by a different publisher.
           # Resolve an exact version first: older PowerShellGet releases do not reliably install a version range.
@@ -49,23 +55,19 @@ jobs:
           Install-Module -Name Pester -RequiredVersion $Pester.Version -Repository PSGallery -Force -AllowClobber -SkipPublisherCheck -Scope CurrentUser -ErrorAction Stop
 
       - name: Install PScribo
-        shell: ${{ matrix.shell }}
         run: |
           Install-Module -Name PScribo -MinimumVersion 0.11.1 -Repository PSGallery -Force -AllowClobber -Scope CurrentUser
 
       - name: Install PSScriptAnalyzer
-        shell: ${{ matrix.shell }}
         run: |
           Install-Module -Name PSScriptAnalyzer -MinimumVersion 1.0.0 -Repository PSGallery -Force -AllowClobber -Scope CurrentUser
 
       - name: Install AsBuiltReport.Core
-        shell: ${{ matrix.shell }}
         run: |
           # Keep in step with RequiredModules in the module manifest
           Install-Module -Name AsBuiltReport.Core -MinimumVersion 1.6.5 -Repository PSGallery -Force -AllowClobber -Scope CurrentUser
 
       - name: Run Pester Tests
-        shell: ${{ matrix.shell }}
         run: |
           $CodeCoverageParam = @{}
           $OutputFormatParam = @{ OutputFormat = 'NUnitXml' }
